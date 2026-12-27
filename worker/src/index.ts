@@ -79,7 +79,7 @@ export default {
         ""
       );
       const prompt = [
-        "Return ONLY valid JSON: {"clips":[{"title":"","category":"best_overall","startSec":0,"endSec":30,"hook":"","description":"","reason":"","confidence":0.8,"suggestedCaption":""}]}",
+        `Return ONLY valid JSON: {"clips":[{"title":"","category":"..."}]}`
         "Do NOT invent engagement or virality claims.",
         `Project: ${body.projectTitle ?? "Untitled"}`,
         `DurationSec: ${body.durationSec ?? 0}`,
