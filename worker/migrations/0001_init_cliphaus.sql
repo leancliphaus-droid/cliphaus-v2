@@ -61,3 +61,7 @@ CREATE TABLE IF NOT EXISTS render_jobs (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_clips_project_id ON clips (project_id);
+CREATE INDEX IF NOT EXISTS idx_render_jobs_project_id ON render_jobs (project_id);
+CREATE INDEX IF NOT EXISTS idx_render_jobs_status ON render_jobs (status);
