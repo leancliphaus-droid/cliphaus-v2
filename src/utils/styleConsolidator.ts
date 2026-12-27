@@ -87,7 +87,7 @@ export function consolidateReferenceStyles(
   if (zoomCounts[0][1] >= 2 || accessible.length === 1) {
     commonTraits.push(`Zoom intensity: ${topZoom}`);
   }
-  for (const [k, n] of zoomCounts.slice(1)) {
+  for (const [k] of zoomCounts.slice(1)) {
     oneOffTraits.push(`Zoom outlier: ${k}`);
   }
 
