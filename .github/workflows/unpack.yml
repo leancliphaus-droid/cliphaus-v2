@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       zip_name:
-        description: 'Exact ZIP filename at repo root'
+        description: 'Exact ZIP filename at repo root (optional)'
         required: false
-        default: 'cliphaus-complete-source.zip'
+        default: ''
 
 permissions:
   contents: write
@@ -19,31 +19,39 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          lfs: true
 
-      - name: Find and validate ZIP
-        id: find_zip
+      - name: Inspect workspace and locate ZIP
+        id: locate
         run: |
-          TARGET="${{ inputs.zip_name }}"
-          if [ -f "$TARGET" ]; then
-            echo "zip=$TARGET" >> "$GITHUB_OUTPUT"
+          pwd
+          ls -la
+          echo "--- ZIP files ---"
+          ls -lh *.zip 2>/dev/null || true
+
+          REQUESTED="${{ inputs.zip_name }}"
+          if [ -n "$REQUESTED" ] && [ -f "$REQUESTED" ]; then
+            ZIP="$REQUESTED"
           else
-            FOUND=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
-            if [ -z "$FOUND" ]; then
-              echo "No .zip file found at repo root."
-              exit 1
-            fi
-            echo "zip=$FOUND" >> "$GITHUB_OUTPUT"
+            ZIP=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
           fi
-          unzip -t "${{ steps.find_zip.outputs.zip }}"
+
+          if [ -z "$ZIP" ]; then
+            echo "::error::No .zip file exists at the repo root on branch main."
+            exit 1
+          fi
+
+          file "$ZIP" || true
+          unzip -t "$ZIP"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Extract to repo root
         run: |
-          ZIP="${{ steps.find_zip.outputs.zip }}"
+          ZIP="${{ steps.locate.outputs.zip }}"
           rm -rf .unpack_tmp
           mkdir -p .unpack_tmp
           unzip -o "$ZIP" -d .unpack_tmp
 
-          # Flatten one nesting folder if the ZIP wrapped everything inside a single directory
           TOP_DIRS=$(find .unpack_tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
           TOP_FILES=$(find .unpack_tmp -mindepth 1 -maxdepth 1 -type f | wc -l)
           if [ "$TOP_DIRS" -eq 1 ] && [ "$TOP_FILES" -eq 0 ]; then
