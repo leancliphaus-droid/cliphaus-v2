@@ -73,7 +73,7 @@ export function consolidateReferenceStyles(
   if (fontCounts[0][1] >= 2 || accessible.length === 1) {
     commonTraits.push(`Font: ${topFont} (${fontCounts[0][1]}/${accessible.length})`);
   }
-  for (const [k] of fontCounts.slice(1)) {
+  for (const [k, n] of fontCounts.slice(1)) {
     oneOffTraits.push(`Font variant: ${k} (${n}/${accessible.length})`);
   }
 
