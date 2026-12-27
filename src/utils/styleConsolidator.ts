@@ -80,7 +80,7 @@ export function consolidateReferenceStyles(
   if (posCounts[0][1] >= 2 || accessible.length === 1) {
     commonTraits.push(`Caption position: ${topPos}`);
   }
-  for (const [k, n] of posCounts.slice(1)) {
+  for (const [k] of posCounts.slice(1)) {
     oneOffTraits.push(`Caption position outlier: ${k}`);
   }
 
