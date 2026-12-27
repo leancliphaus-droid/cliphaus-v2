@@ -2,7 +2,7 @@ import { AuthorizeUploadBody, validateUploadRequest } from "./uploadAuthorize";
 
 export interface Env {
   DB: D1Database;
-  MEDIA_BUCKET: R2Bucket;
+  MEDIA_BUCKET?: R2Bucket;
   GEMINI_API_KEY?: string;
   DEFAULT_GEMINI_MODEL?: string;
   RENDER_WORKER_URL?: string;
@@ -119,8 +119,14 @@ export default {
       }
     }
 
-    // 3. R2 upload authorization
+    // 3. R2 upload authorization (disabled cleanly when MEDIA_BUCKET is not bound)
     if (request.method === "POST" && path.endsWith("/uploads/authorize")) {
+      if (!env.MEDIA_BUCKET) {
+        return json(
+          { error: "MEDIA_BUCKET R2 binding is disabled in this free-tier deployment." },
+          503
+        );
+      }
       let body: AuthorizeUploadBody;
       try {
         body = (await request.json()) as AuthorizeUploadBody;
@@ -140,6 +146,12 @@ export default {
     }
 
     if (request.method === "PUT" && path.includes("/uploads/direct/")) {
+      if (!env.MEDIA_BUCKET) {
+        return json(
+          { error: "MEDIA_BUCKET R2 binding is disabled in this free-tier deployment." },
+          503
+        );
+      }
       const key = decodeURIComponent(path.split("/uploads/direct/")[1] ?? "");
       if (!key.startsWith("uploads/") || key.includes("..") || !request.body) {
         return json({ error: "Invalid upload object key or empty body." }, 400);
