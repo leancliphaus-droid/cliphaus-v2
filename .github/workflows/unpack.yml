@@ -1,0 +1,68 @@
+name: Unpack CLIPHAUS source
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_name:
+        description: 'Exact ZIP filename at repo root'
+        required: false
+        default: 'cliphaus-complete-source.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Find and validate ZIP
+        id: find_zip
+        run: |
+          TARGET="${{ inputs.zip_name }}"
+          if [ -f "$TARGET" ]; then
+            echo "zip=$TARGET" >> "$GITHUB_OUTPUT"
+          else
+            FOUND=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
+            if [ -z "$FOUND" ]; then
+              echo "No .zip file found at repo root."
+              exit 1
+            fi
+            echo "zip=$FOUND" >> "$GITHUB_OUTPUT"
+          fi
+          unzip -t "${{ steps.find_zip.outputs.zip }}"
+
+      - name: Extract to repo root
+        run: |
+          ZIP="${{ steps.find_zip.outputs.zip }}"
+          rm -rf .unpack_tmp
+          mkdir -p .unpack_tmp
+          unzip -o "$ZIP" -d .unpack_tmp
+
+          # Flatten one nesting folder if the ZIP wrapped everything inside a single directory
+          TOP_DIRS=$(find .unpack_tmp -mindepth 1 -maxdepth 1 -type d | wc -l)
+          TOP_FILES=$(find .unpack_tmp -mindepth 1 -maxdepth 1 -type f | wc -l)
+          if [ "$TOP_DIRS" -eq 1 ] && [ "$TOP_FILES" -eq 0 ]; then
+            INNER=$(find .unpack_tmp -mindepth 1 -maxdepth 1 -type d)
+            cp -R "$INNER"/. .
+          else
+            cp -R .unpack_tmp/. .
+          fi
+
+          rm -rf .unpack_tmp "$ZIP"
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Unpack CLIPHAUS source to repo root"
+            git push origin main
+          fi
