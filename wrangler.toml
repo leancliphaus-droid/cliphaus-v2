@@ -1,0 +1,17 @@
+name = "cliphaus-worker"
+main = "worker/src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "*"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+MAX_CONCURRENT_RENDERS_CAP = "2"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cliphaus-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "cliphaus-media"
