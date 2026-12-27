@@ -11,7 +11,3 @@ MAX_CONCURRENT_RENDERS_CAP = "2"
 binding = "DB"
 database_name = "cliphaus-db"
 database_id = "a482618c-cb9c-4cc5-ab96-96ac6fdc82fc"
-
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "cliphaus-media"
